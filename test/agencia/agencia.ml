@@ -91,6 +91,10 @@ let () =
       llamar =
         (fun a m e ->
           llamadas := Modelo.to_string m :: !llamadas;
+          if e = "caído" then
+            { salida = Error "502: claude -p exit=1: Failed to authenticate"; fuente = sin_respuesta; ms = 5;
+              tokens_entrada = 0; tokens_salida = 0 }
+          else
           { salida = (if e = "falla" then Error "500" else Ok (a.instrucciones ^ " " ^ e ^ " por " ^ m.nombre));
             fuente = "directo"; ms = 5; tokens_entrada = 3; tokens_salida = 4 });
       id = (fun () -> incr ids; Printf.sprintf "%016x" !ids);
@@ -173,6 +177,44 @@ let () =
       comprueba "histórico: los últimos, el más nuevo primero"
         (match campo [ "ultimos" ] j with `List [ a; _ ] -> campo [ "error" ] a = `String "500" | _ -> false)
   | exception _ -> comprueba "histórico en JSON" false);
+  (* Lo que no llegó al modelo: ni invita a juzgarlo ni se deja juzgar. *)
+  let r = llama "titular" (`Assoc [ ("entrada", `String "caído") ]) in
+  let sin_juzgar = "Júzgalo con agencia_juzgar" in
+  let contiene s sub =
+    let n = String.length sub in
+    let rec en i = i + n <= String.length s && (String.sub s i n = sub || en (i + 1)) in
+    en 0
+  in
+  comprueba "sin-respuesta: isError" (campo [ "result"; "isError" ] r = `Bool true);
+  comprueba "sin-respuesta: la meta no invita a juzgar"
+    (match textos r with [ _; meta ] -> not (contiene meta sin_juzgar) && contiene meta "nada que juzgar" | _ -> false);
+  comprueba "un encargo normal sí invita"
+    (match textos (llama "titular" (`Assoc [ ("entrada", `String "otra") ])) with
+    | [ _; meta ] -> contiene meta sin_juzgar
+    | _ -> false);
+  let caido =
+    List.find (fun (e : Encargo.t) -> e.entrada = "caído") (archivo.historial (Result.get_ok (Forja.Tarea.explicita "titular")))
+  in
+  comprueba "sin-respuesta: juzgarlo se rechaza"
+    (campo [ "error"; "code" ]
+       (llama "agencia_juzgar"
+          (`Assoc [ ("agente", `String "titular"); ("id", `String caido.id); ("veredicto", `String "mal") ]))
+    = `Int (-32602));
+  comprueba "y queda sin veredicto"
+    (List.for_all
+       (fun (e : Encargo.t) -> e.id <> caido.id || e.veredicto = None)
+       (archivo.historial (Result.get_ok (Forja.Tarea.explicita "titular"))));
+  (match Yojson.Safe.from_string (List.hd (textos (llama "agencia_historico" (`Assoc [ ("agente", `String "titular"); ("ultimos", `Int 2) ])))) with
+  | j ->
+      comprueba "histórico: juzgable"
+        (match campo [ "ultimos" ] j with
+        | `List [ normal; caido ] -> campo [ "juzgable" ] normal = `Bool true && campo [ "juzgable" ] caido = `Bool false
+        | _ -> false)
+  | exception _ -> comprueba "histórico en JSON (juzgable)" false);
+  (* Una nota «mal» sobre uno que no llegó al modelo no acaba en el prompt. *)
+  let malo = { caido with veredicto = Some Mal; nota = "falló la autenticación" } in
+  comprueba "ejemplos: sin advertencias de sin-respuesta"
+    ((Ejemplos.elegir { agente with ejemplos = 3 } [ { malo with version = Agente.version agente } ] "x").advertencias = []);
   comprueba "agente inexistente"
     (campo [ "error"; "code" ] (llama "nadie" (`Assoc [ ("entrada", `String "x") ])) = `Int (-32602));
   let i = campo [ "result"; "instructions" ] (pide "initialize" (`Assoc [])) in

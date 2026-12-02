@@ -87,6 +87,9 @@ module Encargo = struct
 
   let id_valido s =
     String.length s = 16 && String.for_all (function '0' .. '9' | 'a' .. 'f' -> true | _ -> false) s
+
+  (* Lo que no llegó al modelo no tiene salida que juzgar. *)
+  let juzgable e = e.fuente <> sin_respuesta
 end
 
 module Archivo = struct
@@ -139,7 +142,7 @@ let cuenta (p : Politica.t) modelo (es : Encargo.t list) =
   let es = List.filter (fun (e : Encargo.t) -> e.modelo = Modelo.to_string modelo) es in
   let n = List.length es in
   (* Lo que no llegó al modelo no dice nada de él. *)
-  let es = List.filter (fun (e : Encargo.t) -> e.fuente <> sin_respuesta) es in
+  let es = List.filter Encargo.juzgable es in
   let errores = List.length (List.filter (fun (e : Encargo.t) -> Result.is_error e.salida) es) in
   (* Un error es un mal sin que haga falta juzgarlo. *)
   let juzgados =
@@ -267,7 +270,8 @@ module Ejemplos = struct
     if a.ejemplos <= 0 then vacio
     else
       let v = Agente.version a in
-      let propios = List.filter (fun (e : Encargo.t) -> e.version = v) historial in
+      (* Un veredicto sobre lo que no llegó al modelo no enseña nada. *)
+      let propios = List.filter (fun (e : Encargo.t) -> e.version = v && Encargo.juzgable e) historial in
       (* Del más reciente al más antiguo; una entrada repetida, solo la
          última vez. *)
       let recientes = List.rev propios in

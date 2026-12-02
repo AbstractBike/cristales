@@ -113,6 +113,10 @@ module Encargo : sig
   }
 
   val id_valido : string -> bool
+
+  val juzgable : t -> bool
+  (** [false] si no llegó al modelo ({!sin_respuesta}): sin salida no hay
+      nada que juzgar, y un veredicto no diría nada del modelo. *)
 end
 
 (** {1 Archivo} *)

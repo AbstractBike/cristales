@@ -46,6 +46,26 @@ let () =
   in
   comprueba "pendientes: solo el no juzgado, una vez" (pendientes lineas = [ ("resumen", "00000000000000bb") ]);
   comprueba "pendientes: sin encargos, nada" (pendientes [ juzgar "1" ] = []);
+  (* Los que no llegaron al modelo (fallo de autenticación del shim, con la
+     meta de antes, que aún invitaba a juzgar): nada que juzgar. *)
+  let caido agente id =
+    Printf.sprintf
+      "encargo %s · claude-haiku-5-5 (el de por defecto, aún sin un fiable) · sin-respuesta · 812 ms · 0+0 tokens. \
+       Júzgalo con agencia_juzgar (agente %s, id %s): así aprende."
+      id agente id
+  in
+  comprueba "pendientes: sin-respuesta no cuenta"
+    (pendientes
+       [ resultado (caido "traductor-markdown" "587a924da1afa6ce");
+         resultado (caido "agencia-humo" "c083584df2840172");
+         resultado (meta "resumen" "00000000000000dd") ]
+    = [ ("resumen", "00000000000000dd") ]);
+  comprueba "pendientes: solo sin-respuesta, nada que bloquear"
+    (bloqueo (pendientes [ resultado (caido "agencia-humo" "c083584df2840172") ]) = None);
+  (* La fuente es la del propio encargo, no la de otro en el mismo texto. *)
+  comprueba "pendientes: la fuente de cada uno"
+    (pendientes [ resultado (caido "a" "00000000000000e1" ^ "\n" ^ meta "b" "00000000000000e2") ]
+    = [ ("b", "00000000000000e2") ]);
   comprueba "bloqueo: sin pendientes, nada" (bloqueo [] = None);
   (match bloqueo [ ("resumen", "00000000000000bb") ] with
   | Some s ->

@@ -49,6 +49,8 @@ let json_encargo ?(recorte = 200) (e : Encargo.t) =
        ("ms", `Int e.ms);
        ("tokens", `Int (e.tokens_entrada + e.tokens_salida));
        ("veredicto", match e.veredicto with Some v -> `String (veredicto_a_texto v) | None -> `Null);
+       (* false: no llegó al modelo, no hay nada que juzgar. *)
+       ("juzgable", `Bool (Encargo.juzgable e));
        ("entrada", `String (recortar recorte e.entrada)) ]
     @ (if e.nota = "" then [] else [ ("nota", `String e.nota) ])
     @ (match e.corregida with None -> [] | Some c -> [ ("salida_corregida", `String (recortar recorte c)) ])

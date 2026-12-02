@@ -51,7 +51,10 @@ las instrucciones (otras instrucciones son otro trabajo):
 Un error del modelo cuenta como mal sin que haga falta juzgarlo. Lo que no
 llegó al modelo (sin conexión, 401, 403, 429, 5xx) no cuenta ni a favor ni
 en contra; y lo que respondió un cristal de la forja tampoco: el modelo no
-lo vio.
+lo vio. Tampoco se juzga: sin salida no hay nada que juzgar, así que su
+resultado no invita a `agencia_juzgar`, `agencia_juzgar` lo rechaza, el
+histórico lo marca `"juzgable": false` y el hook de fin no lo pide (ni
+deja que una nota «mal» sobre él acabe en los avisos de `Ejemplos`).
 
 El siguiente encargo va a:
 
@@ -210,7 +213,7 @@ donde cuenta:
 | Hook | Qué hace |
 |---|---|
 | `agencia-hook inicio` (SessionStart) | El catálogo de agentes del archivo (menos `AGENCIA_HOOK_OCULTOS`, los de los pipelines) y cuándo encargarles, como contexto. Sin GreptimeDB en 3 s, nada |
-| `agencia-hook fin` (Stop) | Cruza en la transcripción los resultados de encargo (la meta «Júzgalo con agencia_juzgar (agente …, id …)») con las llamadas a `agencia_juzgar`; si queda alguno, para la sesión **una vez** (`decision: block`) pidiendo los veredictos. Con `stop_hook_active` no insiste |
+| `agencia-hook fin` (Stop) | Cruza en la transcripción los resultados de encargo (la meta «Júzgalo con agencia_juzgar (agente …, id …)») con las llamadas a `agencia_juzgar`; sin contar los `sin-respuesta` (no llegaron al modelo: nada que juzgar); si queda alguno, para la sesión **una vez** (`decision: block`) pidiendo los veredictos. Con `stop_hook_active` no insiste |
 
 Ninguno falla: ante cualquier error no escriben nada y salen con 0.
 

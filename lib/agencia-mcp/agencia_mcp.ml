@@ -120,12 +120,17 @@ let historico ef args =
   Ok (texto (json_texto (Agencia_vista.json_historico ef.archivo ef.politica ~ultimos a)))
 
 let resultado (e : Encargo.t) =
+  let cabeza =
+    Printf.sprintf "encargo %s · %s (%s) · %s · %d ms · %d+%d tokens." e.id e.modelo e.motivo e.fuente e.ms
+      e.tokens_entrada e.tokens_salida
+  in
+  (* Sin la invitación a juzgar lo que no llegó al modelo: el hook de fin
+     (agencia-hook) no lo cuenta como pendiente. *)
   let meta =
-    Printf.sprintf
-      "encargo %s · %s (%s) · %s · %d ms · %d+%d tokens. Júzgalo con agencia_juzgar (agente %s, id \
-       %s): así aprende la agencia a qué modelo pedírselo."
-      e.id e.modelo e.motivo e.fuente e.ms e.tokens_entrada e.tokens_salida
-      (Forja.Tarea.to_string e.agente) e.id
+    if Encargo.juzgable e then
+      Printf.sprintf "%s Júzgalo con agencia_juzgar (agente %s, id %s): así aprende la agencia a qué modelo pedírselo."
+        cabeza (Forja.Tarea.to_string e.agente) e.id
+    else cabeza ^ " No llegó al modelo: no hay nada que juzgar; reinténtalo cuando vuelva el servicio."
   in
   let bloque s = `Assoc [ ("type", `String "text"); ("text", `String s) ] in
   match e.salida with
@@ -155,6 +160,8 @@ let juzgar ef args =
   | Some v -> (
       match List.find_opt (fun (e : Encargo.t) -> e.id = id) (ef.archivo.historial a.nombre) with
       | None -> invalido (id ^ ": no es un encargo de " ^ n)
+      | Some e when not (Encargo.juzgable e) ->
+          invalido (id ^ ": no llegó al modelo (" ^ sin_respuesta ^ "): no hay nada que juzgar")
       | Some _ ->
           ef.archivo.juzgar ?corregida a.nombre id v (Option.value ~default:"" nota);
           let siguiente = elegir ~politica:ef.politica a (ef.archivo.historial a.nombre) in

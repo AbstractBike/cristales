@@ -35,11 +35,28 @@ let rec cadenas acc = function
   | `List l -> List.fold_left cadenas acc l
   | _ -> acc
 
+(* «encargo <id> · modelo (motivo) · <fuente> · …»: si la fuente es
+   sin-respuesta (Agencia.sin_respuesta: 401, 403, 429, 5xx, sin conexión),
+   el encargo no llegó al modelo y no hay salida que juzgar. Las metas de
+   agencia-mcp ya no invitan a juzgarlos; esto es para las de antes. *)
+let sin_respuesta s ~id ~hasta =
+  let cabeza = "encargo " ^ id ^ " · " in
+  match Str.search_backward (Str.regexp_string cabeza) s hasta with
+  | exception Not_found -> false
+  | i -> (
+      let tramo = String.sub s i (hasta - i) in
+      match Str.search_forward (Str.regexp_string " · sin-respuesta · ") tramo 0 with
+      | exception Not_found -> false
+      | _ -> true)
+
 let encargados s =
   let rec desde i acc =
     match Str.search_forward patron s i with
     | exception Not_found -> List.rev acc
-    | _ -> desde (Str.match_end ()) ((Str.matched_group 1 s, Str.matched_group 2 s) :: acc)
+    | inicio ->
+        let agente = Str.matched_group 1 s and id = Str.matched_group 2 s and fin = Str.match_end () in
+        let acc = if sin_respuesta s ~id ~hasta:inicio then acc else (agente, id) :: acc in
+        desde fin acc
   in
   desde 0 []
 
