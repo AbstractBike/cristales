@@ -1,0 +1,13 @@
+(tests
+ (names nucleo mcp introspeccion pasarela)
+ (modules nucleo mcp introspeccion pasarela)
+ (package cristales-nucleo)
+ (libraries forja forja_api forja_mcp cristal http yojson uri))
+
+; De punta a punta, con HTTP de verdad en el loopback.
+
+(test
+ (name extremo)
+ (modules extremo)
+ (package cristales)
+ (libraries forja forja_api forja_http cristal eio eio_main cohttp-eio http yojson uri))

@@ -1,0 +1,4 @@
+(test
+ (package cristales-nucleo)
+ (name calendario_test)
+ (libraries calendario))

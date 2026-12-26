@@ -1,0 +1,4 @@
+(library
+ (name memoria_recall)
+ (public_name cristales-nucleo.memoria-recall)
+ (libraries calendario mcp_rpc yojson))

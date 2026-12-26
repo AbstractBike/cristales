@@ -1,0 +1,4 @@
+(library
+ (name forja_mcp)
+ (public_name cristales-nucleo.forja-mcp)
+ (libraries forja cristal mcp_rpc yojson))

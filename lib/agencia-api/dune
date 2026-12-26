@@ -1,0 +1,7 @@
+; La agencia hacia fuera, sin transporte: qué se le pide a un modelo y cómo
+; se guarda y se mide en GreptimeDB.
+
+(library
+ (name agencia_api)
+ (public_name cristales-nucleo.agencia-api)
+ (libraries agencia forja forja_api greptime yojson uri))

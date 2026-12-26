@@ -1,0 +1,6 @@
+(library
+ (name cristal)
+ (public_name cristales-nucleo.cristal))
+
+(documentation
+ (package cristales-nucleo))

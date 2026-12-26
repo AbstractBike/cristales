@@ -1,0 +1,6 @@
+; GreptimeDB por HTTP. La red la pone quien llama ([post]).
+
+(library
+ (name greptime)
+ (public_name cristales-nucleo.greptime)
+ (libraries yojson uri))

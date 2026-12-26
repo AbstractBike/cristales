@@ -1,0 +1,4 @@
+(library
+ (name memoria_l0)
+ (public_name cristales-nucleo.memoria-l0)
+ (libraries re yojson))

@@ -1,0 +1,57 @@
+{0 cristales-nucleo}
+
+Cristalizar una pipeline de IA es pedirle al LLM el método, no el resultado:
+una función determinista que contesta sola y dice cuándo no sabe. Esta
+librería es toda la lógica de ese proceso, sin efectos: la red, el disco y el
+reloj son funciones que pone quien la usa.
+
+{1 Cristales}
+
+- {!Cristal}: etapas líquida, sombra, mixta y cristalina, y su composición.
+- {!Registro}: los eventos de una pipeline en JSONL, su grado y sus semillas.
+
+{1 La forja}
+
+- {!Forja}: tareas, vitrina, cantera, madurez y horno.
+- {!Forja_api}: la pasarela delante de la Messages API de Anthropic y de Chat
+  Completions de OpenAI ({!Forja_api.Pasarela}), su introspección y métricas.
+- {!Forja_mcp}: la forja y sus cristales como servidor MCP.
+
+{1 La agencia}
+
+- {!Agencia}: qué modelo hace bien cada encargo por menos.
+- {!Agencia_api}: pedirle un encargo a un modelo.
+- {!Agencia_mcp}, {!Agencia_vista}, {!Agencia_hook}: por MCP, en JSON y como
+  hook de Claude Code.
+
+{1 La memoria}
+
+- {!Memoria_l0}: transcripts limpios y redactados.
+- {!Memoria_l1}: átomos destilados de ellos.
+- {!Memoria_escenas}: escenas y persona consolidadas.
+- {!Memoria_recall}: leerla, por MCP y al empezar una sesión.
+
+{1 Piezas}
+
+- {!Greptime}: GreptimeDB por HTTP. {!Mcp_rpc}: JSON-RPC de MCP.
+- {!Claude_shim}: la Messages API sobre [claude -p]. {!Calendario}: fechas UTC.
+
+{1 Ejemplo}
+
+Un cristal que cae al LLM cuando no sabe:
+
+{[
+let fecha = Cristal.cristal "fecha" Cristal.texto (fun s ->
+  if es_iso s then Ok s else Error "no es ISO 8601")
+]}
+
+La forja delante de un LLM, con cualquier cliente HTTP:
+
+{[
+let efectos = {
+  Forja_api.Pasarela.llamar = mi_cliente_http;
+  a_la_vez = (fun f g -> let a = f () in (a, g ()));
+  ahora = mi_reloj;
+  avisar = prerr_endline;
+}
+]}

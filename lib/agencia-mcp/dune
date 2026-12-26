@@ -1,0 +1,4 @@
+(library
+ (name agencia_mcp)
+ (public_name cristales-nucleo.agencia-mcp)
+ (libraries agencia agencia_vista forja mcp_rpc yojson))

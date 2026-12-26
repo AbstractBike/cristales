@@ -1,0 +1,8 @@
+(test
+ (name libreria)
+ (package cristales-nucleo)
+ (libraries cristal registro))
+
+(cram
+ (package cristales)
+ (deps %{bin:cristales} registro.jsonl greptime.json greptime-roto.json))

@@ -1,0 +1,4 @@
+(test
+ (package cristales-nucleo)
+ (name memoria_l0_test)
+ (libraries memoria_l0 yojson))

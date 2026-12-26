@@ -1,0 +1,17 @@
+; La forja vista desde HTTP, sin transporte: las APIs que entiende, su
+; introspección, sus métricas y la pasarela que las junta.
+
+(library
+ (name forja_api)
+ (public_name cristales-nucleo.forja-api)
+ (libraries forja cristal greptime http yojson uri))
+
+; El prompt de nucleación va dentro del binario: el horno lo rellena.
+
+(rule
+ (with-stdout-to
+  prompt.ml
+  (progn
+   (echo "let cristalizar = {forja|")
+   (cat %{project_root}/prompts/cristalizar.md)
+   (echo "|forja}\n"))))

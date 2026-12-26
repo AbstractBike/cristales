@@ -1,0 +1,4 @@
+(library
+ (name registro)
+ (public_name cristales-nucleo.registro)
+ (libraries cristal yojson))

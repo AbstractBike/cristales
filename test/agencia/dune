@@ -1,0 +1,4 @@
+(tests
+ (package cristales-nucleo)
+ (names agencia)
+ (libraries agencia agencia_mcp agencia_api forja_api agencia_vista forja mcp_rpc uri yojson))

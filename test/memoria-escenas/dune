@@ -1,0 +1,4 @@
+(tests
+ (package cristales-nucleo)
+ (names memoria_escenas)
+ (libraries memoria_escenas agencia forja yojson))

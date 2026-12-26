@@ -1,0 +1,5 @@
+(tests
+ (package cristales-nucleo)
+ (names red)
+ (modules red)
+ (libraries memoria_l1 agencia forja yojson))
